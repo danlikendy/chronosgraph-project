@@ -1,3 +1,25 @@
+# виртуальное окружение
 .venv/
+env/
+venv/
+
+# Python cache
 __pycache__/
+*.py[cod]
+
+# окружение и секреты
+.env
+.env.local
+*.secret
+*.key
+
+# IDE/редакторы
+.vscode/
+.idea/
+
+# системное
 .DS_Store
+Thumbs.db
+
+# прочее
+*.log
