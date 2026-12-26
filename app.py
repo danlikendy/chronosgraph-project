@@ -85,7 +85,7 @@ def tools_node(state: MessagesState) -> dict:
 
         if name == "get_current_time":
             # Вызов нашего @tool. Он терпит пустые / None аргументы.
-            res = get_current_time(args if isinstance(args, dict) else None)
+            res = get_current_time.invoke(args if isinstance(args, dict) else {})
             outputs.append(
                 ToolMessage(content=json.dumps(res), tool_call_id=call_id)
             )

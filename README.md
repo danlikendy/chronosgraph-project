@@ -1,5 +1,9 @@
 # LangGraph Stateless Chat
 
+[Interactive study](https://danlikendy.github.io/chronosgraph_project/) · A stateless LangGraph assistant exposes a single UTC clock tool. Each request can be audited as a sequence of messages.
+
+A fixed offset does not account for daylight saving rules. The clock example cannot measure tool selection accuracy.
+
 Минимальный stateless-чат на LangGraph с одним инструментом `get_current_time`
 
 ## Функционал
@@ -17,7 +21,7 @@
 ```bash
 # 1. Клонируем репозиторий
 git clone https://github.com/danlikendy/chronosgraph_project
-cd https://github.com/danlikendy/chronosgraph_project
+cd chronosgraph_project
 
 # 2. Создаём виртуальное окружение
 python -m venv .venv && source .venv/bin/activate
