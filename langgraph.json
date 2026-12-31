@@ -1,4 +1,4 @@
 {
-  "graphs": { "default": "app:graph" },
-  "dependencies": ["app.py"]
+  "graphs": {"default": "./app.py:graph"},
+  "dependencies": ["."]
 }

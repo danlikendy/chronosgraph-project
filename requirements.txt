@@ -1,14 +1,1 @@
-# LangGraph stack (CLI + in-memory runtime)
-langgraph==0.6.5
-langgraph-cli==0.3.6
-langgraph-api==0.2.132
-langgraph-runtime-inmem==0.6.13
-
-# LangChain (новая матрица с core 0.3.x)
-langchain==0.3.74
-langchain-community==0.3.74
-langchain-openai==0.2.14
-
-# Прочее
-pydantic==2.8.2
-python-dotenv==1.1.1
+-e .[dev]
