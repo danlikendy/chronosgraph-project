@@ -1,91 +1,48 @@
-# LangGraph Stateless Chat
+# ChronosGraph
 
-[Interactive study](https://danlikendy.github.io/chronosgraph-project/) · A stateless LangGraph assistant exposes a single UTC clock tool. Each request can be audited as a sequence of messages.
+[Interactive trace](https://danlikendy.github.io/chronosgraph-project/) · [Graph](app.py) · [Offline tests](tests/test_graph.py)
 
-A fixed offset does not account for daylight saving rules. The clock example cannot measure tool selection accuracy.
+A two-node LangGraph assistant for single-turn chat and current UTC time. The model chooses whether to request the clock. The graph returns a valid observation verbatim, avoiding a second model call and a possible tool loop.
 
-Минимальный stateless-чат на LangGraph с одним инструментом `get_current_time`
+## Request contract
 
-## Функционал
-- Stateless chat-graph: бот отвечает на каждое сообщение без сохранения контекста;
-- Единственный tool `get_current_time` вызывается, когда пользователь спрашивает текущее время;
-- Запуск в dev-режиме через `langgraph dev`;
-- Минимальный репозиторий:
-  - `app.py` — основной граф;
-  - `requirements.txt` — зависимости;
-  - `README.md` — документация;
-  - `.env.example` — шаблон переменных окружения.
+| Model output | Result | Clock reads |
+|---|---|---:|
+| Plain reply | Return the model message | 0 |
+| One clock call with empty arguments | Match the call ID and copy the UTC timestamp | 1 |
+| Unknown tool or unexpected arguments | Return an error observation and message | 0 |
+| Multiple calls, invalid tool calls or missing ID | Raise a validation error | 0 |
 
-## Быстрый старт
+Each turn invokes the model once. Only the last user message and a fixed instruction reach the model. The compiled graph has no application checkpointer. Server threads and provider logs can still retain content. Use a fresh thread for each independent demo and keep tracing disabled for private inputs.
 
-```bash
-# 1. Клонируем репозиторий
-git clone https://github.com/danlikendy/chronosgraph-project
-cd chronosgraph-project
+## Run locally
 
-# 2. Создаём виртуальное окружение
-python -m venv .venv && source .venv/bin/activate
-# Windows: .venv\Scripts\activate
-
-# 3. Устанавливаем зависимости
-pip install -r requirements.txt
-```
-
-## Переменные окружения
-Создайте файл `.env` в корне проекта (по образцу `.env.example`):
-
-```env
-LANGSMITH_API_KEY=your_api_key_here
-LANGCHAIN_TRACING_V2=true
-LANGCHAIN_PROJECT=chronosgraph
-```
-
-Файл `.env` добавлен в `.gitignore`, поэтому он не попадёт в публичный репозиторий
-
-## Запуск
+Use Python 3.11–3.13 from the repository root.
 
 ```bash
-langgraph dev
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
 ```
 
-После запуска:
+The tests use a scripted model and need no API key. They check the graph contract. Model selection accuracy requires a separate labeled prompt set with missed and unnecessary calls measured independently.
 
-- API: http://127.0.0.1:2024
-- Документация API: http://127.0.0.1:2024/docs
-- Studio UI: https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024
+## Choose a provider
 
-## Структура проекта
-
-```
-.
-├── app.py              # граф чата
-├── requirements.txt    # зависимости
-├── README.md           # документация
-├── .env.example        # пример переменных окружения
-└── .gitignore          # исключения для Git
-```
-
-## Использование
-
-Пример запроса:
+Copy .env.example to .env. For OpenAI set OPENAI_API_KEY locally. The default model is gpt-4o-mini. For a local tool-capable Ollama model set MODEL_BACKEND=ollama and OLLAMA_MODEL to its installed tag. Restart after changing providers. The model client is initialized on the first request.
 
 ```bash
-curl -X POST http://127.0.0.1:2024/invoke \
-    -H "Content-Type: application/json" \
-    -d '{"input": "What time is it?"}'
+langgraph dev --no-browser --host 127.0.0.1
 ```
 
-Ответ:
+Open [local API docs](http://127.0.0.1:2024/docs) and select the default graph. To invoke it directly after configuring your provider:
 
-```json
-{
-  "output": "The current time is 2025-08-16T18:46:04Z."
-}
+```python
+from app import graph
+
+state = graph.invoke({"messages": [("user", "What time is it in UTC?")]})
+print(state["messages"][-1].content)
 ```
 
-## Чек-лист
-
-- [x] Stateless chat-graph
-- [x] Один инструмент `get_current_time`
-- [x] Запуск через `langgraph dev`
-- [x] Минимальный репозиторий
+The provider receives the prompt during a live invocation. The [browser example](https://danlikendy.github.io/chronosgraph-project/) simulates all five paths locally without credentials.
